@@ -1,0 +1,18 @@
+services:
+  db:
+    restart: unless-stopped
+
+  back:
+    image: ghcr.io/ivan-teotonio/loja-informatica-infra/back:${BACK_IMAGE_TAG:?defina BACK_IMAGE_TAG}
+    restart: unless-stopped
+
+  front:
+    image: ghcr.io/ivan-teotonio/loja-informatica-infra/front:${FRONT_IMAGE_TAG:?defina FRONT_IMAGE_TAG}
+    restart: unless-stopped
+    environment:
+      API_PROXY_TARGET: http://back:3001
+
+  nginx:
+    restart: unless-stopped
+    ports:
+      - "80:80"

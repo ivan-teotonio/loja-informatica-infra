@@ -14,6 +14,14 @@ ENV API_PROXY_TARGET=${API_PROXY_TARGET}
 
 RUN npm run build
 
+FROM build AS dev
+
+ENV NODE_ENV=development
+
+EXPOSE 3000
+
+CMD ["npm", "run", "dev", "--", "-H", "0.0.0.0"]
+
 FROM node:20.18.1-alpine3.20 AS runtime
 
 WORKDIR /app

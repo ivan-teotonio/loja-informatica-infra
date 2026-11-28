@@ -1,0 +1,25 @@
+services:
+  back:
+    build:
+      context: ./backend
+      target: dev
+    volumes:
+      - ./backend/src:/app/src:ro
+      - ./backend/prisma:/app/prisma:ro
+
+  front:
+    build:
+      context: ./frontend
+      target: dev
+      args:
+        API_PROXY_TARGET: http://back:3001
+    volumes:
+      - ./frontend/src:/app/src:ro
+      - ./frontend/next.config.ts:/app/next.config.ts:ro
+      - ./frontend/postcss.config.mjs:/app/postcss.config.mjs:ro
+      - ./frontend/tailwind.config.ts:/app/tailwind.config.ts:ro
+      - ./frontend/public:/app/public:ro
+
+  nginx:
+    ports:
+      - "127.0.0.1:${NGINX_HTTP_PORT:-8080}:80"
