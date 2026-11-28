@@ -87,8 +87,10 @@ FROM build AS dev
 
 EXPOSE 3001
 
-CMD ["npm", "run", "dev"]
+CMD ["sh", "-c", "./node_modules/.bin/prisma migrate deploy && npm run dev"]
 ```
+
+O `RUN npm prune --omit=dev` **não** pode ficar no estágio `build`, senão o alvo `dev` perde o `tsx`. Na implementação final ele foi movido para um estágio `production-deps` (`FROM build AS production-deps`), e o `runtime` copia `dist`, `node_modules`, `prisma` e `package.json` de `production-deps`. O `docker build` sem `--target` continua gerando o runtime de produção.
 
 Em `frontend/Dockerfile`, inserir **antes** do estágio `runtime`:
 
@@ -102,7 +104,7 @@ EXPOSE 3000
 CMD ["npm", "run", "dev", "--", "-H", "0.0.0.0"]
 ```
 
-Notas: os estágios `build` mantêm as dependências de dev (`tsx`, TypeScript etc.). O `docker build` normal (sem `--target`) continua gerando o runtime de produção, então os jobs `docker` e `web` do CI não mudam.
+Notas: os estágios `build` mantêm as dependências de dev (`tsx`, TypeScript etc.). O `docker build` normal (sem `--target`) continua gerando o runtime de produção, então os jobs `docker` e `web` do CI não mudam. Na implementação final, o alvo `dev` do back também roda `prisma migrate deploy` antes do `tsx watch`, porque um volume novo do Postgres começa sem schema.
 
 - [ ] **Step 4: Escrever `compose.base.yml`**
 
@@ -132,6 +134,12 @@ services:
     environment:
       DATABASE_URL: ${DATABASE_URL:?defina DATABASE_URL}
       PORT: 3001
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://localhost:3001/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
     depends_on:
       db:
         condition: service_healthy
@@ -146,7 +154,7 @@ services:
       back:
         condition: service_healthy
     healthcheck:
-      test: ["CMD", "wget", "-qO-", "http://localhost:3000/"]
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3000/"]
       interval: 15s
       timeout: 5s
       retries: 5
@@ -164,7 +172,7 @@ services:
       front:
         condition: service_healthy
     healthcheck:
-      test: ["CMD", "wget", "-qO-", "http://localhost/health"]
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1/health"]
       interval: 10s
       timeout: 5s
       retries: 5
@@ -180,7 +188,7 @@ volumes:
   pgdata:
 ```
 
-Notas: não há `ports:` neste arquivo. O healthcheck do `back` vem do `HEALTHCHECK` já definido em `backend/Dockerfile`. O `$$` no healthcheck do `db` é escapamento do Compose para usar as variáveis **dentro** do container.
+Notas: não há `ports:` neste arquivo. O healthcheck do `back` foi explicitado no Compose porque o alvo `dev` não herda o `HEALTHCHECK` do estágio `runtime` do Dockerfile. O `$$` no healthcheck do `db` é escapamento do Compose para usar as variáveis **dentro** do container. Os healthchecks com `wget` usam `127.0.0.1` em vez de `localhost`: no BusyBox das imagens Alpine, `localhost` resolve para `::1` primeiro e os serviços escutam em IPv4, o que gerava `Connection refused`.
 
 - [ ] **Step 5: Escrever `compose.dev.yml` e `compose.prod.yml`**
 
@@ -392,3 +400,5 @@ git commit -m "build: add compose stack with four containers"
 ## Depois desta task
 
 O próximo plano cobre o **CI/CD completo**: publicação das imagens no GHCR por SHA, job de integração com Compose, auto-merge na `main` e teste pós-deploy. Deploy em Vercel/Render, Supabase e HTTPS continuam guardados para a task final. Nenhuma tag `v1.0` é criada sem aviso explícito.
+
+**Pendência observada, fora do escopo desta task:** `npm audit` no back reporta 7 advisories (2 críticos em `vitest`/`tinypool`, 3 altos em `express`/`body-parser`/`path-to-regexp` e 2 moderados em `@vitest/mocker`/`qs`). Alguns são de desenvolvimento, mas `express` e `body-parser` são runtime. Não houve mudança de versões nesta task para não alterar o comportamento da API sem aprovação; sugere-se uma task de atualização de dependências antes do deploy.
