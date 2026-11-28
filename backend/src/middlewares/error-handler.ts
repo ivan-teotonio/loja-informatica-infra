@@ -1,3 +1,4 @@
+import { Prisma } from '@prisma/client';
 import type { NextFunction, Request, Response } from 'express';
 
 export class DomainError extends Error {
@@ -19,6 +20,18 @@ export function errorHandler(
   if (error instanceof DomainError) {
     response.status(error.status).json({ message: error.message });
     return;
+  }
+
+  if (error instanceof Prisma.PrismaClientKnownRequestError) {
+    if (error.code === 'P2025') {
+      response.status(404).json({ message: 'Registro não encontrado' });
+      return;
+    }
+
+    if (error.code === 'P2002') {
+      response.status(409).json({ message: 'Registro duplicado' });
+      return;
+    }
   }
 
   console.error(error);
