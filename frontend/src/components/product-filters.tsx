@@ -7,6 +7,8 @@ type ProductFiltersProps = {
   q: string;
   categoria: string;
   categorias: Category[];
+  categoryError: string | null;
+  onRetryCategories: () => void;
   onQueryChange: (value: string) => void;
   onCategoryChange: (value: string) => void;
 };
@@ -15,6 +17,8 @@ export function ProductFilters({
   q,
   categoria,
   categorias,
+  categoryError,
+  onRetryCategories,
   onQueryChange,
   onCategoryChange,
 }: ProductFiltersProps) {
@@ -45,9 +49,12 @@ export function ProductFilters({
         />
       </label>
 
-      <label className="flex flex-col gap-1 text-sm sm:w-64">
-        <span className="font-medium text-slate-700">Categoria</span>
+      <div className="flex flex-col gap-1 text-sm sm:w-64">
+        <label htmlFor="filtro-categoria" className="font-medium text-slate-700">
+          Categoria
+        </label>
         <select
+          id="filtro-categoria"
           value={categoria}
           onChange={(event) => onCategoryChange(event.target.value)}
           className="rounded-md border border-slate-300 bg-white px-3 py-2 outline-none focus:border-slate-500"
@@ -59,7 +66,15 @@ export function ProductFilters({
             </option>
           ))}
         </select>
-      </label>
+        {categoryError && (
+          <div role="alert" className="text-sm text-red-600">
+            <span>{categoryError}</span>{' '}
+            <button type="button" onClick={onRetryCategories} className="underline">
+              Tentar novamente
+            </button>
+          </div>
+        )}
+      </div>
     </div>
   );
 }

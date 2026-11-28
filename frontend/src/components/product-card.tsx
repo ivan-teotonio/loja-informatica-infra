@@ -56,14 +56,14 @@ export function ProductCard({ product, onView, onEdit, onDelete }: ProductCardPr
         <button
           type="button"
           onClick={onEdit}
-          className="rounded-md border border-slate-300 px-3 py-1.5 text-sm hover:bg-slate-50"
+          className="rounded-md bg-slate-900 px-3 py-1.5 text-sm text-white hover:bg-slate-800"
         >
           Editar
         </button>
         <button
           type="button"
           onClick={onDelete}
-          className="rounded-md bg-red-600 px-3 py-1.5 text-sm text-white hover:bg-red-700"
+          className="rounded-md px-3 py-1.5 text-sm text-slate-500 hover:text-red-600"
         >
           Excluir
         </button>
