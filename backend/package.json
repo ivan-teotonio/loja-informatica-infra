@@ -1,0 +1,29 @@
+{
+  "name": "loja-informatica-api",
+  "version": "1.0.0",
+  "private": true,
+  "description": "API da loja de produtos de informatica",
+  "scripts": {
+    "dev": "tsx watch src/server.ts",
+    "build": "tsc -p tsconfig.json",
+    "start": "node dist/server.js",
+    "test": "vitest run",
+    "prisma:generate": "prisma generate",
+    "prisma:migrate": "prisma migrate dev",
+    "prisma:seed": "tsx prisma/seed.ts"
+  },
+  "dependencies": {
+    "@prisma/client": "6.4.1",
+    "express": "4.21.2"
+  },
+  "devDependencies": {
+    "@types/express": "4.17.21",
+    "@types/node": "22.13.10",
+    "@types/supertest": "6.0.2",
+    "prisma": "6.4.1",
+    "supertest": "7.1.0",
+    "tsx": "4.19.3",
+    "typescript": "5.8.2",
+    "vitest": "3.0.8"
+  }
+}
