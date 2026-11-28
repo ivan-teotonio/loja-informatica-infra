@@ -6,7 +6,7 @@
 
 **Architecture:** Next.js App Router com uma única página cliente em `/`, componentes em `frontend/src/components`, funções de API em `frontend/src/lib` e tipos duplicados em `frontend/src/types`. O front **sempre chama `/api/...` relativo**; em `next dev`, um `rewrite` encaminha para `http://localhost:3001` (configurável por `API_PROXY_TARGET`). No Compose futuro, o Nginx faz esse mesmo proxy; na Vercel, o rewrite aponta para a URL da API. Isso evita CORS e credenciais no navegador.
 
-**Tech Stack (versões fixadas):** Next `15.1.6`, React `19.0.0`, React DOM `19.0.0`, Tailwind CSS `3.4.17`, TypeScript `5.8.2`, ESLint `8.57.1`, `eslint-config-next` `15.1.6`, PostCSS `8.5.3`, Autoprefixer `10.4.20`, Node `20.18.1-alpine3.20`.
+**Tech Stack (versões fixadas):** Next `16.4.6`, React `19.0.0`, React DOM `19.0.0`, Tailwind CSS `3.4.17`, TypeScript `5.8.2`, ESLint `9.39.5`, `eslint-config-next` `16.4.6`, PostCSS `8.5.23`, Autoprefixer `10.4.20`, Node `20.18.1-alpine3.20`. As versões foram subidas em relação ao rascunho após `npm audit` apontar advisories críticos no Next `15.1.6`; o Next 16 usa ESLint flat config, então o script de lint passou a ser `eslint .`.
 
 **Spec:** `docs/superpowers/specs/2026-11-28-loja-informatica-design.md` (seções 6.1, 6.3, 6.4, 6.5)  
 **API:** `docs/superpowers/plans/2026-11-28-api-crud.md` (Tasks 1–4) e `docs/superpowers/plans/2026-11-28-api-ci.md` (Task 5)
@@ -43,7 +43,7 @@
 ### Task 7: Frontend base
 
 **Files:**
-- Create: `frontend/package.json`, `frontend/package-lock.json`, `frontend/tsconfig.json`, `frontend/next.config.ts`, `frontend/postcss.config.mjs`, `frontend/tailwind.config.ts`, `frontend/.eslintrc.json`, `frontend/.env.example`, `frontend/.dockerignore`, `frontend/Dockerfile`
+- Create: `frontend/package.json`, `frontend/package-lock.json`, `frontend/tsconfig.json`, `frontend/next.config.ts`, `frontend/postcss.config.mjs`, `frontend/tailwind.config.ts`, `frontend/eslint.config.mjs`, `frontend/.env.example`, `frontend/.dockerignore`, `frontend/Dockerfile`
 - Create: `frontend/src/app/layout.tsx`, `frontend/src/app/page.tsx`, `frontend/src/app/globals.css`
 - Create: `frontend/src/types/category.ts`, `frontend/src/types/product.ts`, `frontend/src/lib/api.ts`
 - Create: `frontend/src/components/product-filters.tsx`, `frontend/src/components/product-list.tsx`, `frontend/src/components/product-card.tsx`, `frontend/src/components/pagination.tsx`
@@ -75,10 +75,10 @@ A `main` local já deve estar em `2e8776a` (ou mais recente). O plano em si est�
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint"
+    "lint": "eslint ."
   },
   "dependencies": {
-    "next": "15.1.6",
+    "next": "16.4.6",
     "react": "19.0.0",
     "react-dom": "19.0.0"
   },
@@ -87,9 +87,9 @@ A `main` local já deve estar em `2e8776a` (ou mais recente). O plano em si est�
     "@types/react": "19.0.10",
     "@types/react-dom": "19.0.4",
     "autoprefixer": "10.4.20",
-    "eslint": "8.57.1",
-    "eslint-config-next": "15.1.6",
-    "postcss": "8.5.3",
+    "eslint": "9.39.1",
+    "eslint-config-next": "16.4.6",
+    "postcss": "8.5.23",
     "tailwindcss": "3.4.17",
     "typescript": "5.8.2"
   }
@@ -112,12 +112,12 @@ A `main` local já deve estar em `2e8776a` (ou mais recente). O plano em si est�
     "moduleResolution": "bundler",
     "resolveJsonModule": true,
     "isolatedModules": true,
-    "jsx": "preserve",
+    "jsx": "react-jsx",
     "incremental": true,
     "plugins": [{ "name": "next" }],
     "paths": { "@/*": ["./src/*"] }
   },
-  "include": ["next-env.d.ts", "**/*.ts", "**/*.tsx", ".next/types/**/*.ts"],
+  "include": ["next-env.d.ts", "**/*.ts", "**/*.tsx", ".next/types/**/*.ts", ".next/dev/types/**/*.ts"],
   "exclude": ["node_modules"]
 }
 ```
@@ -147,12 +147,18 @@ const config: Config = {
 export default config;
 ```
 
-`frontend/.eslintrc.json`:
+`frontend/eslint.config.mjs` (Next 16 usa flat config):
 
-```json
-{
-  "extends": "next/core-web-vitals"
-}
+```js
+import { defineConfig, globalIgnores } from 'eslint/config';
+import nextVitals from 'eslint-config-next/core-web-vitals';
+import nextTs from 'eslint-config-next/typescript';
+
+export default defineConfig([
+  ...nextVitals,
+  ...nextTs,
+  globalIgnores(['.next/**', 'out/**', 'build/**', 'next-env.d.ts']),
+]);
 ```
 
 `frontend/.env.example`:
@@ -179,6 +185,7 @@ import type { NextConfig } from 'next';
 
 const nextConfig: NextConfig = {
   output: 'standalone',
+  agentRules: false,
   async rewrites() {
     const target = process.env.API_PROXY_TARGET ?? 'http://localhost:3001';
     return [
@@ -193,7 +200,7 @@ const nextConfig: NextConfig = {
 export default nextConfig;
 ```
 
-Isso faz `curl http://localhost:3000/api/health` chegar na API da 3001 durante o dev. Em Compose, o Nginx lidará com `/api` antes do Next; em produção, `API_PROXY_TARGET` pode apontar para a URL da API.
+Isso faz `curl http://localhost:3000/api/health` chegar na API da 3001 durante o dev. Em Compose, o Nginx lidará com `/api` antes do Next; em produção, `API_PROXY_TARGET` pode apontar para a URL da API. `agentRules: false` evita que o Next 16 gere um `AGENTS.md` automático no repositório.
 
 - [ ] **Step 4: Criar tipos e cliente de API**
 
@@ -413,7 +420,7 @@ export function ProductCatalog() {
 }
 ```
 
-Notas: não usar `interface`; manter os componentes presentacionais sem estado próprio além do necessário; `updateParams` remove `page` quando busca ou categoria mudam.
+Notas: não usar `interface`; manter os componentes presentacionais sem estado próprio além do necessário; `updateParams` remove `page` quando busca ou categoria mudam. Na implementação final, `loading` é **derivado** de `result.key !== key` e o `setDraft` do filtro é sincronizado durante a renderização, porque o ESLint do Next 16 (`react-hooks/set-state-in-effect`) proíbe `setState` síncrono no corpo de um `useEffect`.
 
 - [ ] **Step 6: Criar o Dockerfile do front**
 
@@ -430,6 +437,9 @@ RUN npm ci
 COPY tsconfig.json next.config.ts postcss.config.mjs tailwind.config.ts ./
 COPY src ./src
 COPY public ./public
+
+ARG API_PROXY_TARGET=http://localhost:3001
+ENV API_PROXY_TARGET=${API_PROXY_TARGET}
 
 RUN npm run build
 
@@ -485,12 +495,12 @@ Expected: lint sem erro e build concluído com `Route (app) /`. Conferir na pág
 - [ ] **Step 9: Validar a imagem Docker do front**
 
 ```powershell
-docker build -t loja-front:test frontend
-docker run --rm -p 3003:3000 -e API_PROXY_TARGET=http://host.docker.internal:3001 loja-front:test
+docker build --build-arg API_PROXY_TARGET=http://host.docker.internal:3001 -t loja-front:test frontend
+docker run --rm -p 3003:3000 loja-front:test
 curl.exe http://localhost:3003/api/health
 ```
 
-Expected: `{"status":"ok"}` também pelo container, confirmando que o rewrite funciona fora do `next dev`.
+Expected: `{"status":"ok"}` também pelo container, confirmando que o rewrite funciona fora do `next dev`. `API_PROXY_TARGET` é passado como build arg porque o Next grava os rewrites no bundle de produção; variável de runtime sozinha não altera o destino.
 
 - [ ] **Step 10: Adicionar o job `web` ao CI**
 
