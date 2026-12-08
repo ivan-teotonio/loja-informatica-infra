@@ -53,8 +53,9 @@ jobs:
           DEPLOY_HOOK_URL: ${{ secrets.RENDER_BACK_DEPLOY_HOOK_URL }}
           IMAGE_URL: ${{ env.REGISTRY }}/${{ env.IMAGE_OWNER }}/back:latest
         run: |
+          ENCODED_IMAGE_URL=$(python3 -c "import urllib.parse, os; print(urllib.parse.quote(os.environ['IMAGE_URL'], safe=''))")
           curl --fail --silent --show-error --location --request POST \
-            "${DEPLOY_HOOK_URL}&imgURL=${IMAGE_URL}"
+            "${DEPLOY_HOOK_URL}&imgURL=${ENCODED_IMAGE_URL}"
 
   publish-front:
     name: publish-front
@@ -102,5 +103,6 @@ jobs:
           DEPLOY_HOOK_URL: ${{ secrets.RENDER_FRONT_DEPLOY_HOOK_URL }}
           IMAGE_URL: ${{ env.REGISTRY }}/${{ env.IMAGE_OWNER }}/front:latest
         run: |
+          ENCODED_IMAGE_URL=$(python3 -c "import urllib.parse, os; print(urllib.parse.quote(os.environ['IMAGE_URL'], safe=''))")
           curl --fail --silent --show-error --location --request POST \
-            "${DEPLOY_HOOK_URL}&imgURL=${IMAGE_URL}"
+            "${DEPLOY_HOOK_URL}&imgURL=${ENCODED_IMAGE_URL}"
