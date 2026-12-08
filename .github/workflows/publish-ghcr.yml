@@ -51,11 +51,28 @@ jobs:
         if: success() && github.event_name == 'push' && github.ref == 'refs/heads/main'
         env:
           DEPLOY_HOOK_URL: ${{ secrets.RENDER_BACK_DEPLOY_HOOK_URL }}
-          IMAGE_URL: ${{ env.REGISTRY }}/${{ env.IMAGE_OWNER }}/back:latest
+          IMAGE_URL: "${{ env.REGISTRY }}/${{ env.IMAGE_OWNER }}/back:latest"
         run: |
+          if [ -z "$DEPLOY_HOOK_URL" ]; then
+            echo "ERRO: Deploy Hook não foi disponibilizado pelo GitHub."
+            exit 1
+          fi
+
           ENCODED_IMAGE_URL=$(python3 -c "import urllib.parse, os; print(urllib.parse.quote(os.environ['IMAGE_URL'], safe=''))")
-          curl --fail --silent --show-error --location --request POST \
-            "${DEPLOY_HOOK_URL}&imgURL=${ENCODED_IMAGE_URL}"
+
+          HTTP_STATUS=$(curl --silent --show-error --location --fail-with-body \
+            --output response.json \
+            --write-out "%{http_code}" \
+            --request POST \
+            "${DEPLOY_HOOK_URL}&imgURL=${ENCODED_IMAGE_URL}") || CURL_STATUS=$?
+
+          echo "Status HTTP do Render: ${HTTP_STATUS:-sem status}"
+          echo "Resposta do Render:"
+          cat response.json || true
+
+          if [ -n "${CURL_STATUS:-}" ]; then
+            exit "$CURL_STATUS"
+          fi
 
   publish-front:
     name: publish-front
@@ -101,8 +118,25 @@ jobs:
         if: success() && github.event_name == 'push' && github.ref == 'refs/heads/main'
         env:
           DEPLOY_HOOK_URL: ${{ secrets.RENDER_FRONT_DEPLOY_HOOK_URL }}
-          IMAGE_URL: ${{ env.REGISTRY }}/${{ env.IMAGE_OWNER }}/front:latest
+          IMAGE_URL: "${{ env.REGISTRY }}/${{ env.IMAGE_OWNER }}/front:latest"
         run: |
+          if [ -z "$DEPLOY_HOOK_URL" ]; then
+            echo "ERRO: Deploy Hook não foi disponibilizado pelo GitHub."
+            exit 1
+          fi
+
           ENCODED_IMAGE_URL=$(python3 -c "import urllib.parse, os; print(urllib.parse.quote(os.environ['IMAGE_URL'], safe=''))")
-          curl --fail --silent --show-error --location --request POST \
-            "${DEPLOY_HOOK_URL}&imgURL=${ENCODED_IMAGE_URL}"
+
+          HTTP_STATUS=$(curl --silent --show-error --location --fail-with-body \
+            --output response.json \
+            --write-out "%{http_code}" \
+            --request POST \
+            "${DEPLOY_HOOK_URL}&imgURL=${ENCODED_IMAGE_URL}") || CURL_STATUS=$?
+
+          echo "Status HTTP do Render: ${HTTP_STATUS:-sem status}"
+          echo "Resposta do Render:"
+          cat response.json || true
+
+          if [ -n "${CURL_STATUS:-}" ]; then
+            exit "$CURL_STATUS"
+          fi
