@@ -19,7 +19,9 @@ export default function HomePage() {
               LI
             </span>
             <span>
-              <span className="block font-bold text-slate-900">Tech Store Teste 3</span>
+              <span className="block font-bold text-slate-900">
+                Tech Store Teste 4
+              </span>
               <span className="block text-xs text-slate-500">
                 Tecnologia para o seu dia a dia
               </span>
