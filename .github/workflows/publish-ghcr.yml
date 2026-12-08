@@ -11,7 +11,7 @@ permissions:
 
 env:
   REGISTRY: ghcr.io
-  IMAGE_OWNER: crocodileBigger/loja-informatica-infra
+  IMAGE_OWNER: ivan-teotonio/loja-informatica-infra
 
 jobs:
   publish-back:
