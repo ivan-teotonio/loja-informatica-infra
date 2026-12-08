@@ -53,10 +53,19 @@ jobs:
           DEPLOY_HOOK_URL: ${{ secrets.RENDER_BACK_DEPLOY_HOOK_URL }}
           IMAGE_URL: "${{ env.REGISTRY }}/${{ env.IMAGE_OWNER }}/back:latest"
         run: |
-          if [ -z "$DEPLOY_HOOK_URL" ]; then
-            echo "ERRO: Deploy Hook não foi disponibilizado pelo GitHub."
+          TRIMMED_HOOK_URL=$(printf '%s' "$DEPLOY_HOOK_URL" | tr -d '\r\n' | sed 's/^[[:space:]]*//;s/[[:space:]]*$//')
+
+          if [ -z "$TRIMMED_HOOK_URL" ]; then
+            echo "ERRO: Deploy Hook não foi disponibilizado pelo GitHub (secret vazio)."
             exit 1
           fi
+
+          echo "Hook URL length: ${#TRIMMED_HOOK_URL}"
+          case "$TRIMMED_HOOK_URL" in
+            https://api.render.com/deploy/*?key=*) echo "Hook URL format: OK" ;;
+            https://*) echo "Hook URL format: starts with https (formato inesperado)" ;;
+            *) echo "Hook URL format: INVALIDO (não começa com https://)" ;;
+          esac
 
           ENCODED_IMAGE_URL=$(python3 -c "import urllib.parse, os; print(urllib.parse.quote(os.environ['IMAGE_URL'], safe=''))")
 
@@ -64,7 +73,7 @@ jobs:
             --output response.json \
             --write-out "%{http_code}" \
             --request POST \
-            "${DEPLOY_HOOK_URL}&imgURL=${ENCODED_IMAGE_URL}") || CURL_STATUS=$?
+            "${TRIMMED_HOOK_URL}&imgURL=${ENCODED_IMAGE_URL}") || CURL_STATUS=$?
 
           echo "Status HTTP do Render: ${HTTP_STATUS:-sem status}"
           echo "Resposta do Render:"
@@ -120,10 +129,19 @@ jobs:
           DEPLOY_HOOK_URL: ${{ secrets.RENDER_FRONT_DEPLOY_HOOK_URL }}
           IMAGE_URL: "${{ env.REGISTRY }}/${{ env.IMAGE_OWNER }}/front:latest"
         run: |
-          if [ -z "$DEPLOY_HOOK_URL" ]; then
-            echo "ERRO: Deploy Hook não foi disponibilizado pelo GitHub."
+          TRIMMED_HOOK_URL=$(printf '%s' "$DEPLOY_HOOK_URL" | tr -d '\r\n' | sed 's/^[[:space:]]*//;s/[[:space:]]*$//')
+
+          if [ -z "$TRIMMED_HOOK_URL" ]; then
+            echo "ERRO: Deploy Hook não foi disponibilizado pelo GitHub (secret vazio)."
             exit 1
           fi
+
+          echo "Hook URL length: ${#TRIMMED_HOOK_URL}"
+          case "$TRIMMED_HOOK_URL" in
+            https://api.render.com/deploy/*?key=*) echo "Hook URL format: OK" ;;
+            https://*) echo "Hook URL format: starts with https (formato inesperado)" ;;
+            *) echo "Hook URL format: INVALIDO (não começa com https://)" ;;
+          esac
 
           ENCODED_IMAGE_URL=$(python3 -c "import urllib.parse, os; print(urllib.parse.quote(os.environ['IMAGE_URL'], safe=''))")
 
@@ -131,7 +149,7 @@ jobs:
             --output response.json \
             --write-out "%{http_code}" \
             --request POST \
-            "${DEPLOY_HOOK_URL}&imgURL=${ENCODED_IMAGE_URL}") || CURL_STATUS=$?
+            "${TRIMMED_HOOK_URL}&imgURL=${ENCODED_IMAGE_URL}") || CURL_STATUS=$?
 
           echo "Status HTTP do Render: ${HTTP_STATUS:-sem status}"
           echo "Resposta do Render:"
