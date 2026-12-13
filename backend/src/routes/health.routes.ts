@@ -13,4 +13,3 @@ healthRoutes.get('/metrics', async (_request, response) => {
   response.set('Content-Type', client.register.contentType);
   response.end(await client.register.metrics());
 });
-
