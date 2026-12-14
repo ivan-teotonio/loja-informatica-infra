@@ -1,0 +1,126 @@
+{
+  "title": "Loja Back - Node.js",
+  "uid": "loja-back-nodejs",
+  "schemaVersion": 39,
+  "refresh": "10s",
+  "time": { "from": "now-15m", "to": "now" },
+  "panels": [
+    {
+      "id": 1,
+      "title": "Uso de CPU (cores/s)",
+      "type": "timeseries",
+      "gridPos": { "x": 0, "y": 0, "w": 12, "h": 8 },
+      "datasource": { "type": "prometheus", "uid": "Prometheus" },
+      "fieldConfig": {
+        "defaults": { "unit": "percentunit" }
+      },
+      "targets": [
+        {
+          "expr": "rate(process_cpu_seconds_total{job=\"loja-back\"}[1m])",
+          "legendFormat": "CPU Total"
+        },
+        {
+          "expr": "rate(process_cpu_user_seconds_total{job=\"loja-back\"}[1m])",
+          "legendFormat": "User"
+        },
+        {
+          "expr": "rate(process_cpu_system_seconds_total{job=\"loja-back\"}[1m])",
+          "legendFormat": "System"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "title": "Memória RSS (Processo)",
+      "type": "timeseries",
+      "gridPos": { "x": 12, "y": 0, "w": 12, "h": 8 },
+      "datasource": { "type": "prometheus", "uid": "Prometheus" },
+      "fieldConfig": {
+        "defaults": { "unit": "bytes" }
+      },
+      "targets": [
+        {
+          "expr": "process_resident_memory_bytes{job=\"loja-back\"}",
+          "legendFormat": "RSS"
+        },
+        {
+          "expr": "nodejs_external_memory_bytes{job=\"loja-back\"}",
+          "legendFormat": "External (C++/Buffers)"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "title": "Memória Heap V8",
+      "type": "timeseries",
+      "gridPos": { "x": 0, "y": 8, "w": 12, "h": 8 },
+      "datasource": { "type": "prometheus", "uid": "Prometheus" },
+      "fieldConfig": {
+        "defaults": { "unit": "bytes" }
+      },
+      "targets": [
+        {
+          "expr": "nodejs_heap_size_used_bytes{job=\"loja-back\"}",
+          "legendFormat": "Heap Usado"
+        },
+        {
+          "expr": "nodejs_heap_size_total_bytes{job=\"loja-back\"}",
+          "legendFormat": "Heap Alocado"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "title": "Event Loop Lag",
+      "type": "timeseries",
+      "gridPos": { "x": 12, "y": 8, "w": 12, "h": 8 },
+      "datasource": { "type": "prometheus", "uid": "Prometheus" },
+      "fieldConfig": {
+        "defaults": { "unit": "s" }
+      },
+      "targets": [
+        {
+          "expr": "nodejs_eventloop_lag_p99_seconds{job=\"loja-back\"}",
+          "legendFormat": "p99"
+        },
+        {
+          "expr": "nodejs_eventloop_lag_mean_seconds{job=\"loja-back\"}",
+          "legendFormat": "Média"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "title": "Handles e Requests Ativos",
+      "type": "timeseries",
+      "gridPos": { "x": 0, "y": 16, "w": 12, "h": 8 },
+      "datasource": { "type": "prometheus", "uid": "Prometheus" },
+      "targets": [
+        {
+          "expr": "nodejs_active_handles_total{job=\"loja-back\"}",
+          "legendFormat": "Handles (sockets/timers)"
+        },
+        {
+          "expr": "nodejs_active_requests_total{job=\"loja-back\"}",
+          "legendFormat": "Requests I/O"
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "title": "Garbage Collection (Taxa por tipo)",
+      "type": "timeseries",
+      "gridPos": { "x": 12, "y": 16, "w": 12, "h": 8 },
+      "datasource": { "type": "prometheus", "uid": "Prometheus" },
+      "fieldConfig": {
+        "defaults": { "unit": "s" }
+      },
+      "targets": [
+        {
+          "expr": "rate(nodejs_gc_duration_seconds_sum{job=\"loja-back\"}[1m])",
+          "legendFormat": "{{kind}}"
+        }
+      ]
+    }
+  ]
+}
