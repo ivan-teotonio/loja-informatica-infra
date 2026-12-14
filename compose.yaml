@@ -1,7 +1,7 @@
-name: loja-informatica
+﻿name: loja-informatica
 
-# Arquivo padrão: `docker compose up` sobe db, back, front e nginx sem .env nem flags.
-# PLACEHOLDER_LOCAL é apenas um placeholder local, não é segredo.
+# Arquivo padrÃ£o: `docker compose up` sobe db, back, front e nginx sem .env nem flags.
+# PLACEHOLDER_LOCAL Ã© apenas um placeholder local, nÃ£o Ã© segredo.
 services:
   db:
     image: postgres:16.4-alpine
