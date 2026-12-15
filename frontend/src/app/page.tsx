@@ -20,7 +20,7 @@ export default function HomePage() {
             </span>
             <span>
               <span className="block font-bold text-slate-900">
-                Tech Store Teste 4
+                Tech Store Teste Apresentação
               </span>
               <span className="block text-xs text-slate-500">
                 Tecnologia para o seu dia a dia
