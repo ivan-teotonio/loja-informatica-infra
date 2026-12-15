@@ -20,7 +20,7 @@ export default function HomePage() {
             </span>
             <span>
               <span className="block font-bold text-slate-900">
-                Tech Store Teste
+                Tech Store Teste  
               </span>
               <span className="block text-xs text-slate-500">
                 Tecnologia para o seu dia a dia
@@ -39,7 +39,7 @@ export default function HomePage() {
             Seu universo tech
           </p>
           <h1 className="max-w-2xl text-3xl font-bold sm:text-4xl">
-            Produtos e soluções em informática
+            Produtos e soluções em informática (CI/CD !!!)
           </h1>
           <p className="mt-3 max-w-2xl text-slate-300">
             Encontre hardware, periféricos, redes, armazenamento e monitores em
